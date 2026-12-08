@@ -1,0 +1,50 @@
+<Window x:Class="ListeckyApp.PlochaListecekWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Listecek"
+        Height="190"
+        Width="230"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Topmost="True"
+        ShowInTaskbar="False"
+        MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
+    <Border CornerRadius="10"
+            Padding="12"
+            Background="{Binding Barva}"
+            BorderBrush="#33000000"
+            BorderThickness="1">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <DockPanel Grid.Row="0" Margin="0,0,0,8">
+                <Button DockPanel.Dock="Right"
+                        Content="Skryt"
+                        Padding="6,2"
+                        FontSize="11"
+                        Click="OnHideClick" />
+
+                <CheckBox Content="Splneno"
+                          IsChecked="{Binding Splneno}"
+                          Foreground="#222222"
+                          FontWeight="SemiBold"
+                          Checked="OnChanged"
+                          Unchecked="OnChanged" />
+            </DockPanel>
+
+            <TextBox Grid.Row="1"
+                     Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
+                     TextWrapping="Wrap"
+                     AcceptsReturn="True"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Foreground="#222222"
+                     FontSize="14"
+                     LostFocus="OnChanged" />
+        </Grid>
+    </Border>
+</Window>

@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
@@ -8,6 +9,7 @@ namespace ListeckyApp
     public partial class MainWindow : Window
     {
         private readonly ListecekDatabase _database = new ListecekDatabase();
+        private readonly Dictionary<int, PlochaListecekWindow> _otevrenaOkna = new Dictionary<int, PlochaListecekWindow>();
         public ObservableCollection<Listecek> Listecky { get; } = new ObservableCollection<Listecek>();
 
         public MainWindow()
@@ -15,6 +17,7 @@ namespace ListeckyApp
             InitializeComponent();
             NotesItemsControl.ItemsSource = Listecky;
             NactiListecky();
+            OtevriAktivniListeckyNaPlose();
         }
 
         private void NactiListecky()
@@ -23,6 +26,14 @@ namespace ListeckyApp
             foreach (var item in _database.NactiVse())
             {
                 Listecky.Add(item);
+            }
+        }
+
+        private void OtevriAktivniListeckyNaPlose()
+        {
+            foreach (var item in Listecky.Where(x => x.NaPlose && !x.SkrytyNaPlose))
+            {
+                ZobrazListecekNaPlose(item);
             }
         }
 
@@ -43,7 +54,11 @@ namespace ListeckyApp
             {
                 Text = text,
                 Barva = barva ?? "#FFF59D",
-                Splneno = false
+                Splneno = false,
+                X = 120,
+                Y = 120,
+                NaPlose = false,
+                SkrytyNaPlose = false
             };
 
             _database.Uloz(novyListecek);
@@ -51,11 +66,42 @@ namespace ListeckyApp
             NoteTextBox.Clear();
         }
 
+        private void OnToDesktopClick(object sender, RoutedEventArgs e)
+        {
+            if (sender is FrameworkElement element && element.Tag is int id)
+            {
+                var listecek = Listecky.FirstOrDefault(x => x.Id == id);
+                if (listecek == null)
+                {
+                    return;
+                }
+
+                listecek.NaPlose = true;
+                listecek.SkrytyNaPlose = false;
+                _database.Uloz(listecek);
+                ZobrazListecekNaPlose(listecek);
+            }
+        }
+
+        private void ZobrazListecekNaPlose(Listecek listecek)
+        {
+            if (_otevrenaOkna.TryGetValue(listecek.Id, out var existujiciOkno))
+            {
+                existujiciOkno.Left = listecek.X;
+                existujiciOkno.Top = listecek.Y;
+                existujiciOkno.Show();
+                existujiciOkno.Activate();
+                return;
+            }
+
+            var okno = new PlochaListecekWindow(listecek, _database);
+            _otevrenaOkna[listecek.Id] = okno;
+            okno.Show();
+        }
+
         private void OnNoteChanged(object sender, RoutedEventArgs e)
         {
-            var element = sender as FrameworkElement;
-            var listecek = element != null ? element.DataContext as Listecek : null;
-            if (listecek != null)
+            if (sender is FrameworkElement element && element.DataContext is Listecek listecek)
             {
                 _database.Uloz(listecek);
             }
@@ -63,9 +109,14 @@ namespace ListeckyApp
 
         private void OnDeleteClick(object sender, RoutedEventArgs e)
         {
-            var element = sender as FrameworkElement;
-            if (element != null && element.Tag is int id)
+            if (sender is FrameworkElement element && element.Tag is int id)
             {
+                if (_otevrenaOkna.TryGetValue(id, out var okno))
+                {
+                    okno.Close();
+                    _otevrenaOkna.Remove(id);
+                }
+
                 _database.Smaz(id);
                 var existujici = Listecky.FirstOrDefault(x => x.Id == id);
                 if (existujici != null)
