@@ -1,43 +1,85 @@
 ﻿<Window x:Class="ListeckyApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Listecky - Nastenka"
-        Height="600"
-        Width="880">
-    <Grid Margin="16">
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Lístečky – Nástěnka"
+        Height="640"
+        Width="960"
+        Background="#F3F4F8">
+    <Window.Resources>
+        <Style x:Key="ListecekTextStyle" TargetType="TextBox">
+            <Setter Property="TextDecorations" Value="None" />
+            <Setter Property="Opacity" Value="1" />
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Splneno}" Value="True">
+                    <Setter Property="TextDecorations" Value="Strikethrough" />
+                    <Setter Property="Opacity" Value="0.65" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Padding="12" CornerRadius="8" Background="#F2F2F2" Margin="0,0,0,14">
+        <!-- Horní lišta: zadání, barva, filtr a přidání -->
+        <Border Grid.Row="0"
+                Padding="14"
+                CornerRadius="12"
+                Background="White"
+                BorderBrush="#E2E5EC"
+                BorderThickness="1"
+                Margin="0,0,0,18">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.06" />
+            </Border.Effect>
+
             <DockPanel LastChildFill="True">
-                <Button DockPanel.Dock="Right"
-                        Content="Pridat listecek"
-                        Padding="14,6"
-                        Margin="10,0,0,0"
-                        Click="OnAddClick" />
+                <ui:Button DockPanel.Dock="Right"
+                           Content="+ Přidat"
+                           Appearance="Primary"
+                           Padding="16,8"
+                           Margin="10,0,0,0"
+                           Click="OnAddClick" />
+
+                <ComboBox x:Name="FilterComboBox"
+                          DockPanel.Dock="Right"
+                          Width="140"
+                          SelectedIndex="0"
+                          Margin="10,0,0,0"
+                          VerticalContentAlignment="Center"
+                          SelectionChanged="OnFilterChanged">
+                    <ComboBoxItem Content="Všechny lístky" />
+                    <ComboBoxItem Content="Jen nesplněné" />
+                </ComboBox>
 
                 <ComboBox x:Name="ColorComboBox"
                           DockPanel.Dock="Right"
-                          Width="120"
+                          Width="130"
                           SelectedIndex="0"
-                          Margin="10,0,0,0">
-                    <ComboBoxItem Content="Zluta" Tag="#FFF59D" />
-                    <ComboBoxItem Content="Ruzova" Tag="#F48FB1" />
-                    <ComboBoxItem Content="Modra" Tag="#90CAF9" />
-                    <ComboBoxItem Content="Zelena" Tag="#A5D6A7" />
+                          Margin="10,0,0,0"
+                          VerticalContentAlignment="Center">
+                    <ComboBoxItem Content="🟡 Žlutá" Tag="#FFF59D" />
+                    <ComboBoxItem Content="🩷 Růžová" Tag="#F8BBD0" />
+                    <ComboBoxItem Content="🔵 Modrá" Tag="#BBDEFB" />
+                    <ComboBoxItem Content="🟢 Zelená" Tag="#C8E6C9" />
+                    <ComboBoxItem Content="🟣 Fialová" Tag="#E1BEE7" />
                 </ComboBox>
 
-                <TextBox x:Name="NoteTextBox"
-                         VerticalAlignment="Center"
-                         Padding="8,6"
-                         FontSize="14" />
+                <ui:TextBox x:Name="NoteTextBox"
+                            PlaceholderText="Co si potřebuješ připomenout..."
+                            VerticalAlignment="Center"
+                            FontSize="14"
+                            KeyDown="OnNoteTextBoxKeyDown" />
             </DockPanel>
         </Border>
 
+        <!-- Nástěnka -->
         <ScrollViewer Grid.Row="1"
-                      HorizontalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
                       VerticalScrollBarVisibility="Auto">
             <ItemsControl x:Name="NotesItemsControl">
                 <ItemsControl.ItemsPanel>
@@ -48,53 +90,61 @@
 
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
-                        <Border Width="220"
-                                MinHeight="155"
+                        <Border Width="240"
+                                MinHeight="175"
                                 Margin="8"
-                                Padding="12"
-                                CornerRadius="8"
-                                Background="{Binding Barva}">
+                                Padding="14"
+                                CornerRadius="14"
+                                Background="{Binding Barva}"
+                                BorderBrush="#1A000000"
+                                BorderThickness="1">
+                            <Border.Effect>
+                                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.10" />
+                            </Border.Effect>
+
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto" />
                                     <RowDefinition Height="*" />
                                 </Grid.RowDefinitions>
 
-                                <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                                    <Button DockPanel.Dock="Right"
-                                            Content="X"
-                                            Width="24"
-                                            Height="24"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            Foreground="#222222"
-                                            FontWeight="Bold"
-                                            Tag="{Binding Id}"
-                                            Click="OnDeleteClick" />
+                                <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                                    <ui:Button DockPanel.Dock="Right"
+                                               Content="✕"
+                                               Width="26"
+                                               Height="26"
+                                               Padding="0"
+                                               Appearance="Transparent"
+                                               Foreground="#333333"
+                                               Tag="{Binding Id}"
+                                               Click="OnDeleteClick" />
 
-                                    <Button DockPanel.Dock="Right"
-                                            Content="Na plochu"
-                                            Margin="0,0,6,0"
-                                            Padding="6,2"
-                                            FontSize="11"
-                                            Tag="{Binding Id}"
-                                            Click="OnToDesktopClick" />
+                                    <ui:Button DockPanel.Dock="Right"
+                                               Content="📌 Plocha"
+                                               Margin="0,0,6,0"
+                                               Padding="8,3"
+                                               FontSize="11"
+                                               Appearance="Secondary"
+                                               Tag="{Binding Id}"
+                                               Click="OnToDesktopClick" />
 
-                                    <CheckBox Content="Splneno"
+                                    <CheckBox Content="Splněno"
                                               IsChecked="{Binding Splneno}"
                                               Foreground="#222222"
                                               FontWeight="SemiBold"
+                                              VerticalAlignment="Center"
                                               Checked="OnNoteChanged"
                                               Unchecked="OnNoteChanged" />
                                 </DockPanel>
 
                                 <TextBox Grid.Row="1"
+                                         Style="{StaticResource ListecekTextStyle}"
                                          Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}"
                                          TextWrapping="Wrap"
                                          AcceptsReturn="True"
                                          Background="Transparent"
                                          BorderThickness="0"
-                                         Foreground="#222222"
+                                         Foreground="#1E1E1E"
                                          FontSize="14"
                                          LostFocus="OnNoteChanged" />
                             </Grid>

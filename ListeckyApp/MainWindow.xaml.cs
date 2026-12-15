@@ -23,10 +23,25 @@ namespace ListeckyApp
         private void NactiListecky()
         {
             Listecky.Clear();
+            var jenNesplnene = FilterComboBox?.SelectedIndex == 1;
+
             foreach (var item in _database.NactiVse())
             {
-                Listecky.Add(item);
+                if (!jenNesplnene || !item.Splneno)
+                {
+                    Listecky.Add(item);
+                }
             }
+        }
+        
+        private void OnFilterChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (!IsLoaded)
+            {
+                return;
+            }
+
+            NactiListecky();
         }
 
         private void OtevriAktivniListeckyNaPlose()
@@ -66,6 +81,15 @@ namespace ListeckyApp
             NoteTextBox.Clear();
         }
 
+        private void OnNoteTextBoxKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
+        {
+            if (e.Key == System.Windows.Input.Key.Enter)
+            {
+                OnAddClick(sender, e);
+                e.Handled = true;
+            }
+        }
+        
         private void OnToDesktopClick(object sender, RoutedEventArgs e)
         {
             if (sender is FrameworkElement element && element.Tag is int id)
@@ -98,6 +122,7 @@ namespace ListeckyApp
             _otevrenaOkna[listecek.Id] = okno;
             okno.Show();
         }
+        
 
         private void OnNoteChanged(object sender, RoutedEventArgs e)
         {

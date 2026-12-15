@@ -1,37 +1,45 @@
 <Window x:Class="ListeckyApp.PlochaListecekWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Listecek"
-        Height="190"
-        Width="230"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        Title="Lísteček"
+        Height="200"
+        Width="240"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
         Topmost="True"
         ShowInTaskbar="False"
         MouseLeftButtonDown="OnWindowMouseLeftButtonDown">
-    <Border CornerRadius="10"
-            Padding="12"
+    <Border Margin="8"
+            CornerRadius="12"
+            Padding="14"
             Background="{Binding Barva}"
             BorderBrush="#33000000"
             BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="14" ShadowDepth="4" Opacity="0.18" />
+        </Border.Effect>
+
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <DockPanel Grid.Row="0" Margin="0,0,0,8">
-                <Button DockPanel.Dock="Right"
-                        Content="Skryt"
-                        Padding="6,2"
-                        FontSize="11"
-                        Click="OnHideClick" />
+            <DockPanel Grid.Row="0" Margin="0,0,0,10">
+                <ui:Button DockPanel.Dock="Right"
+                           Content="Skrýt"
+                           Padding="8,3"
+                           FontSize="11"
+                           Appearance="Secondary"
+                           Click="OnHideClick" />
 
-                <CheckBox Content="Splneno"
+                <CheckBox Content="Splněno"
                           IsChecked="{Binding Splneno}"
                           Foreground="#222222"
                           FontWeight="SemiBold"
+                          VerticalAlignment="Center"
                           Checked="OnChanged"
                           Unchecked="OnChanged" />
             </DockPanel>
@@ -42,7 +50,7 @@
                      AcceptsReturn="True"
                      Background="Transparent"
                      BorderThickness="0"
-                     Foreground="#222222"
+                     Foreground="#1E1E1E"
                      FontSize="14"
                      LostFocus="OnChanged" />
         </Grid>
